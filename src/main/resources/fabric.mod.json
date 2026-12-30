@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "armorglow",
+  "version": "1.0.0",
+  "name": "Armor Glow",
+  "environment": "client",
+  "entrypoints": { "client": ["com.example.armorglow.ArmorGlowMod"] },
+  "mixins": ["armorglow.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "1.21.11",
+    "java": ">=21"
+  }
+}
