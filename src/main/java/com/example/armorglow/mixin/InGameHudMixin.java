@@ -60,34 +60,39 @@ public abstract class InGameHudMixin {
             double sy = h / 2.0 - (y / z) * f * (h / 2.0);
             if (sx < -200 || sx > w + 200 || sy < -200 || sy > h + 200) continue;
 
-            List<String> lines = new ArrayList<>();
-            lines.add(p.getName().getString() + "  " + Math.round(dist) + "m");
+            // надетая броня: шлем, нагрудник, поножи, ботинки
+            List<ItemStack> worn = new ArrayList<>();
             EquipmentSlot[] slots = {
                     EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET
             };
-            boolean any = false;
             for (EquipmentSlot s : slots) {
                 ItemStack st = p.getEquippedStack(s);
-                if (!st.isEmpty()) {
-                    lines.add(st.getName().getString());
-                    any = true;
-                }
+                if (!st.isEmpty()) worn.add(st);
             }
-            if (!any) lines.add("Без брони");
 
-            int lineH = 10;
-            int maxW = 0;
-            for (String l : lines) maxW = Math.max(maxW, tr.getWidth(l));
+            String title = p.getName().getString() + "  " + Math.round(dist) + "m";
+            String none = "Без брони";
 
-            int boxH = lines.size() * lineH + 2;
-            int x0 = (int) sx - maxW / 2 - 2;
+            int titleW = tr.getWidth(title);
+            int rowW = worn.isEmpty() ? tr.getWidth(none) : worn.size() * 18 - 2;
+            int rowH = worn.isEmpty() ? 10 : 16;
+            int boxW = Math.max(titleW, rowW) + 6;
+            int boxH = 16 + rowH;
+
+            int x0 = (int) sx - boxW / 2;
             int y0 = (int) sy - boxH;
-            ctx.fill(x0, y0, x0 + maxW + 4, y0 + boxH, 0x99000000);
+            ctx.fill(x0, y0, x0 + boxW, y0 + boxH, 0x99000000);
 
-            for (int i = 0; i < lines.size(); i++) {
-                String l = lines.get(i);
-                int color = i == 0 ? 0xFFFF5555 : 0xFFFFFFFF;
-                ctx.drawTextWithShadow(tr, l, (int) sx - tr.getWidth(l) / 2, y0 + 2 + i * lineH, color);
+            ctx.drawTextWithShadow(tr, title, (int) sx - titleW / 2, y0 + 3, 0xFFFF5555);
+
+            int rowY = y0 + 3 + 10;
+            if (worn.isEmpty()) {
+                ctx.drawTextWithShadow(tr, none, (int) sx - rowW / 2, rowY, 0xFFFFFFFF);
+            } else {
+                int startX = (int) sx - rowW / 2;
+                for (int i = 0; i < worn.size(); i++) {
+                    ctx.drawItem(worn.get(i), startX + i * 18, rowY);
+                }
             }
         }
     }
