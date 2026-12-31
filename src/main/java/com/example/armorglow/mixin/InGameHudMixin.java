@@ -39,6 +39,7 @@ public abstract class InGameHudMixin {
         double f = 1.0 / Math.tan(Math.toRadians(fov) / 2.0);
         int w = ctx.getScaledWindowWidth();
         int h = ctx.getScaledWindowHeight();
+        double scale = mc.getWindow().getScaleFactor();
 
         TextRenderer tr = mc.textRenderer;
 
@@ -60,6 +61,10 @@ public abstract class InGameHudMixin {
             double sy = h / 2.0 - (y / z) * f * (h / 2.0);
             if (sx < -200 || sx > w + 200 || sy < -200 || sy > h + 200) continue;
 
+            // позиция с точностью до пикселя экрана, а не до пикселя интерфейса
+            float fx = (float) (Math.round(sx * scale) / scale);
+            float fy = (float) (Math.round(sy * scale) / scale);
+
             List<ItemStack> worn = new ArrayList<>();
             EquipmentSlot[] slots = {
                     EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET
@@ -77,19 +82,24 @@ public abstract class InGameHudMixin {
             int rowH = worn.isEmpty() ? 10 : 16;
             int boxH = 16 + rowH;
 
-            int y0 = (int) sy - boxH;
+            var m = ctx.getMatrices();
+            m.pushMatrix();
+            m.translate(fx, fy);
 
-            ctx.drawTextWithShadow(tr, title, (int) sx - titleW / 2, y0 + 3, 0xFFFF5555);
+            int y0 = -boxH;
+            ctx.drawTextWithShadow(tr, title, -titleW / 2, y0 + 3, 0xFFFF5555);
 
             int rowY = y0 + 3 + 10;
             if (worn.isEmpty()) {
-                ctx.drawTextWithShadow(tr, none, (int) sx - rowW / 2, rowY, 0xFFFFFFFF);
+                ctx.drawTextWithShadow(tr, none, -rowW / 2, rowY, 0xFFFFFFFF);
             } else {
-                int startX = (int) sx - rowW / 2;
+                int startX = -rowW / 2;
                 for (int i = 0; i < worn.size(); i++) {
                     ctx.drawItem(worn.get(i), startX + i * 18, rowY);
                 }
             }
+
+            m.popMatrix();
         }
     }
 }
