@@ -48,3 +48,48 @@ public abstract class InGameHudMixin {
             Vec3d feet = p.getLerpedPos(tp);
             Vec3d top = new Vec3d(feet.x, feet.y + p.getHeight() + 0.4, feet.z);
             Vec3d d = top.subtract(cam);
+            double dist = d.length();
+            if (dist > 256) continue;
+
+            double z = d.dotProduct(fwd);
+            if (z < 0.3) continue;
+            double x = d.dotProduct(right);
+            double y = d.dotProduct(up);
+
+            double sx = w / 2.0 + (x / z) * f * (h / 2.0);
+            double sy = h / 2.0 - (y / z) * f * (h / 2.0);
+            if (sx < -200 || sx > w + 200 || sy < -200 || sy > h + 200) continue;
+
+            List<ItemStack> worn = new ArrayList<>();
+            EquipmentSlot[] slots = {
+                    EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET
+            };
+            for (EquipmentSlot s : slots) {
+                ItemStack st = p.getEquippedStack(s);
+                if (!st.isEmpty()) worn.add(st);
+            }
+
+            String title = p.getName().getString() + "  " + Math.round(dist) + "m";
+            String none = "Без брони";
+
+            int titleW = tr.getWidth(title);
+            int rowW = worn.isEmpty() ? tr.getWidth(none) : worn.size() * 18 - 2;
+            int rowH = worn.isEmpty() ? 10 : 16;
+            int boxH = 16 + rowH;
+
+            int y0 = (int) sy - boxH;
+
+            ctx.drawTextWithShadow(tr, title, (int) sx - titleW / 2, y0 + 3, 0xFFFF5555);
+
+            int rowY = y0 + 3 + 10;
+            if (worn.isEmpty()) {
+                ctx.drawTextWithShadow(tr, none, (int) sx - rowW / 2, rowY, 0xFFFFFFFF);
+            } else {
+                int startX = (int) sx - rowW / 2;
+                for (int i = 0; i < worn.size(); i++) {
+                    ctx.drawItem(worn.get(i), startX + i * 18, rowY);
+                }
+            }
+        }
+    }
+}
