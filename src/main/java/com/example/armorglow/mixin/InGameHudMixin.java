@@ -20,6 +20,9 @@ import java.util.List;
 @Mixin(InGameHud.class)
 public abstract class InGameHudMixin {
 
+    // размер ника и иконок: 1.0f = обычный, меньше = мельче
+    private static final float LABEL_SCALE = 0.7f;
+
     @Inject(method = "render", at = @At("TAIL"))
     private void armorglow$render(DrawContext ctx, RenderTickCounter tickCounter, CallbackInfo ci) {
         MinecraftClient mc = MinecraftClient.getInstance();
@@ -61,7 +64,6 @@ public abstract class InGameHudMixin {
             double sy = h / 2.0 - (y / z) * f * (h / 2.0);
             if (sx < -200 || sx > w + 200 || sy < -200 || sy > h + 200) continue;
 
-            // позиция с точностью до пикселя экрана, а не до пикселя интерфейса
             float fx = (float) (Math.round(sx * scale) / scale);
             float fy = (float) (Math.round(sy * scale) / scale);
 
@@ -85,6 +87,7 @@ public abstract class InGameHudMixin {
             var m = ctx.getMatrices();
             m.pushMatrix();
             m.translate(fx, fy);
+            m.scale(LABEL_SCALE, LABEL_SCALE);
 
             int y0 = -boxH;
             ctx.drawTextWithShadow(tr, title, -titleW / 2, y0 + 3, 0xFFFF5555);
